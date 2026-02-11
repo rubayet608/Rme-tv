@@ -5,8 +5,9 @@ export interface UserProfile {
   id: string;
   username: string;
   gender: Gender;
+  age: number;
   country: string;
-  avatar?: string;
+  language: string;
 }
 
 export interface Message {
@@ -16,11 +17,7 @@ export interface Message {
   timestamp: Date;
 }
 
-export interface PeerState {
-  isSearching: boolean;
-  isConnected: boolean;
-  stranger?: UserProfile;
-}
+export type SearchStatus = 'idle' | 'searching' | 'connecting' | 'connected' | 'no_users' | 'error';
 
 export const COUNTRIES = [
   { code: 'GLOBAL', name: 'Global / Worldwide', flag: '🌍' },
@@ -29,9 +26,14 @@ export const COUNTRIES = [
   { code: 'IN', name: 'India', flag: '🇮🇳' },
   { code: 'GB', name: 'United Kingdom', flag: '🇬🇧' },
   { code: 'CA', name: 'Canada', flag: '🇨🇦' },
-  { code: 'DE', name: 'Germany', flag: '🇩🇪' },
-  { code: 'JP', name: 'Japan', flag: '🇯🇵' },
-  { code: 'KR', name: 'South Korea', flag: '🇰🇷' },
   { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦' },
   { code: 'AE', name: 'UAE', flag: '🇦🇪' }
+];
+
+export const LANGUAGES = [
+  { code: 'en', name: 'English' },
+  { code: 'bn', name: 'Bengali' },
+  { code: 'hi', name: 'Hindi' },
+  { code: 'es', name: 'Spanish' },
+  { code: 'ar', name: 'Arabic' }
 ];

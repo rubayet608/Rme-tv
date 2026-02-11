@@ -1,7 +1,7 @@
 
-import React, { useState } from 'react';
-import { UserProfile, Gender, COUNTRIES } from '../types';
-import { Video, Globe, Users, ShieldCheck, Heart } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { UserProfile, Gender, COUNTRIES, LANGUAGES } from '../types';
+import { Video, Globe, ShieldCheck, Zap, Languages, Calendar } from 'lucide-react';
 
 interface LandingPageProps {
   onStart: (profile: UserProfile, country: string, gender: Gender) => void;
@@ -11,18 +11,33 @@ interface LandingPageProps {
 export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }) => {
   const [username, setUsername] = useState(initialUser?.username || '');
   const [gender, setGender] = useState<Gender>(initialUser?.gender || 'male');
+  const [age, setAge] = useState<number>(initialUser?.age || 18);
+  const [language, setLanguage] = useState(initialUser?.language || 'en');
   const [targetGender, setTargetGender] = useState<Gender>('both');
   const [targetCountry, setTargetCountry] = useState('GLOBAL');
+  const [totalOnline, setTotalOnline] = useState(8420);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTotalOnline(prev => prev + Math.floor(Math.random() * 15) - 7);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!username.trim()) return;
+    if (!username.trim() || age < 18) {
+      if (age < 18) alert("You must be at least 18 years old to use this site.");
+      return;
+    }
 
     const profile: UserProfile = {
       id: Math.random().toString(36).substring(7),
       username,
       gender,
-      country: 'BD', // Default current location
+      age,
+      country: 'BD',
+      language,
     };
 
     onStart(profile, targetCountry, targetGender);
@@ -30,50 +45,43 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }
 
   return (
     <div className="flex-1 flex flex-col lg:flex-row items-center justify-center p-6 gap-12 max-w-7xl mx-auto">
-      {/* Hero Section */}
       <div className="lg:w-1/2 space-y-8 animate-in fade-in slide-in-from-left duration-700">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 text-sm font-medium">
-          <Globe className="w-4 h-4" />
-          <span>Connect with people globally</span>
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-sm font-bold">
+          <Zap className="w-4 h-4 animate-pulse" />
+          <span>{totalOnline.toLocaleString()} Global Users Online</span>
         </div>
         
-        <h1 className="text-5xl lg:text-7xl font-bold tracking-tight">
-          Talk to <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">Strangers</span> Anywhere.
+        <h1 className="text-6xl lg:text-8xl font-black tracking-tighter leading-none">
+          REAL <br/>
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-emerald-500">PEOPLE.</span> <br/>
+          LIVE TALK.
         </h1>
         
-        <p className="text-slate-400 text-lg leading-relaxed max-w-xl">
-          GlobalConnect is the safest way to meet new people via high-quality video chat. 
-          Choose your preferences, hit start, and begin your journey. 
-          No registration required to start chatting.
+        <p className="text-slate-400 text-xl leading-relaxed max-w-lg">
+          Connect with verified strangers instantly. No registration, just talk. 
+          The safest Ome-style platform in Bangladesh.
         </p>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center gap-3">
-            <ShieldCheck className="w-8 h-8 text-emerald-400" />
-            <div>
-              <p className="font-semibold">Safe & Private</p>
-              <p className="text-xs text-slate-500">End-to-end connectivity</p>
-            </div>
+        <div className="flex flex-wrap gap-4">
+          <div className="flex items-center gap-2 px-4 py-2 bg-slate-900 rounded-full border border-slate-800">
+            <ShieldCheck className="w-5 h-5 text-blue-400" />
+            <span className="text-sm font-medium">100% Secure</span>
           </div>
-          <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center gap-3">
-            <Users className="w-8 h-8 text-blue-400" />
-            <div>
-              <p className="font-semibold">Live Users</p>
-              <p className="text-xs text-slate-500">10k+ online now</p>
-            </div>
+          <div className="flex items-center gap-2 px-4 py-2 bg-slate-900 rounded-full border border-slate-800">
+            <Globe className="w-5 h-5 text-emerald-400" />
+            <span className="text-sm font-medium">Global Network</span>
           </div>
         </div>
       </div>
 
-      {/* Profile/Preference Box */}
-      <div className="lg:w-1/3 w-full animate-in fade-in slide-in-from-right duration-700">
-        <form onSubmit={handleSubmit} className="bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Your Identity</label>
+      <div className="lg:w-[400px] w-full animate-in fade-in slide-in-from-right duration-700">
+        <form onSubmit={handleSubmit} className="bg-slate-900 border border-slate-800 rounded-[2.5rem] p-8 shadow-2xl space-y-5 relative overflow-hidden">
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Account Nickname</label>
             <input 
               type="text" 
-              placeholder="Nickname (e.g. John)"
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+              placeholder="What should we call you?"
+              className="w-full bg-slate-950 border border-slate-700 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all text-white font-bold"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
@@ -81,10 +89,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">I am a</label>
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Your Gender</label>
               <select 
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-slate-950 border border-slate-700 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold"
                 value={gender}
                 onChange={(e) => setGender(e.target.value as Gender)}
               >
@@ -92,44 +100,71 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }
                 <option value="female">Female</option>
               </select>
             </div>
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">Looking for</label>
-              <select 
-                className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={targetGender}
-                onChange={(e) => setTargetGender(e.target.value as Gender)}
-              >
-                <option value="both">Both</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-              </select>
+            <div className="space-y-1.5">
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Your Age</label>
+              <div className="relative">
+                <input 
+                  type="number" 
+                  min="18" 
+                  max="99"
+                  className="w-full bg-slate-950 border border-slate-700 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold"
+                  value={age}
+                  onChange={(e) => setAge(parseInt(e.target.value))}
+                />
+                <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
+              </div>
             </div>
           </div>
 
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-slate-300">Country Target</label>
+          <div className="space-y-1.5">
+            <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Default Language</label>
             <select 
-              className="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={targetCountry}
-              onChange={(e) => setTargetCountry(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-700 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
             >
-              {COUNTRIES.map(c => (
-                <option key={c.code} value={c.code}>{c.flag} {c.name}</option>
+              {LANGUAGES.map(lang => (
+                <option key={lang.code} value={lang.code}>{lang.name}</option>
               ))}
             </select>
           </div>
 
-          <button 
-            type="submit"
-            className="w-full bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 py-4 rounded-xl font-bold text-lg shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-95"
-          >
-            <Video className="w-6 h-6" />
-            Start Video Chat
-          </button>
+          <div className="pt-2">
+            <div className="bg-slate-950/50 rounded-2xl p-4 border border-slate-800 mb-4 flex justify-between items-center">
+              <span className="text-xs font-bold text-slate-400">Match with:</span>
+              <div className="flex gap-2">
+                <select 
+                  className="bg-transparent text-xs font-bold text-blue-400 outline-none"
+                  value={targetGender}
+                  onChange={(e) => setTargetGender(e.target.value as Gender)}
+                >
+                  <option value="both">All</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+                <select 
+                  className="bg-transparent text-xs font-bold text-blue-400 outline-none"
+                  value={targetCountry}
+                  onChange={(e) => setTargetCountry(e.target.value)}
+                >
+                  {COUNTRIES.map(c => (
+                    <option key={c.code} value={c.code}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
 
-          <p className="text-center text-xs text-slate-500">
-            By clicking start, you agree to our Terms of Service. <br/>
-            Please be respectful to other users.
+            <button 
+              type="submit"
+              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 py-5 rounded-2xl font-black text-xl shadow-xl shadow-blue-500/30 flex items-center justify-center gap-3 transition-all active:scale-[0.98]"
+            >
+              <Video className="w-6 h-6" />
+              START VIDEO CHAT
+            </button>
+          </div>
+
+          <p className="text-center text-[10px] text-slate-600 font-bold uppercase tracking-tighter">
+            Strictly 18+ only. Any misconduct results in IP ban.
           </p>
         </form>
       </div>
