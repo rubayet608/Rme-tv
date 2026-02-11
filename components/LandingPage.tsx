@@ -11,7 +11,7 @@ interface LandingPageProps {
 export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }) => {
   const [username, setUsername] = useState(initialUser?.username || '');
   const [gender, setGender] = useState<Gender>(initialUser?.gender || 'male');
-  const [age, setAge] = useState<number>(initialUser?.age || 18);
+  const [birthDate, setBirthDate] = useState<string>('');
   const [language, setLanguage] = useState(initialUser?.language || 'en');
   const [targetGender, setTargetGender] = useState<Gender>('both');
   const [targetCountry, setTargetCountry] = useState('GLOBAL');
@@ -24,10 +24,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }
     return () => clearInterval(interval);
   }, []);
 
+  const calculateAge = (dob: string) => {
+    if (!dob) return 0;
+    const birthDate = new Date(dob);
+    const difference = Date.now() - birthDate.getTime();
+    const ageDate = new Date(difference);
+    return Math.abs(ageDate.getUTCFullYear() - 1970);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!username.trim() || age < 18) {
-      if (age < 18) alert("You must be at least 18 years old to use this site.");
+    const age = calculateAge(birthDate);
+
+    if (!username.trim()) {
+      alert("Please enter a nickname.");
+      return;
+    }
+
+    if (age < 18) {
+      alert("Safety First: You must be at least 18 years old to use GlobalConnect.");
       return;
     }
 
@@ -59,7 +74,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }
         
         <p className="text-slate-400 text-xl leading-relaxed max-w-lg">
           Connect with verified strangers instantly. No registration, just talk. 
-          The safest Ome-style platform in Bangladesh.
+          The safest video social platform for everyone.
         </p>
 
         <div className="flex flex-wrap gap-4">
@@ -101,17 +116,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }
               </select>
             </div>
             <div className="space-y-1.5">
-              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Your Age</label>
+              <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Your Birthday</label>
               <div className="relative">
                 <input 
-                  type="number" 
-                  min="18" 
-                  max="99"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold"
-                  value={age}
-                  onChange={(e) => setAge(parseInt(e.target.value))}
+                  type="date" 
+                  className="w-full bg-slate-950 border border-slate-700 rounded-2xl px-5 py-4 focus:outline-none focus:ring-2 focus:ring-blue-500 font-bold text-sm"
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  required
                 />
-                <Calendar className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" />
               </div>
             </div>
           </div>
@@ -164,7 +177,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onStart, initialUser }
           </div>
 
           <p className="text-center text-[10px] text-slate-600 font-bold uppercase tracking-tighter">
-            Strictly 18+ only. Any misconduct results in IP ban.
+            Strictly 18+ only. Any misconduct results in permanent IP ban.
           </p>
         </form>
       </div>
