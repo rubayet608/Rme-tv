@@ -1,0 +1,8 @@
+{
+  "name": "GlobalConnect - NextGen Video Social",
+  "description": "A high-performance peer-to-peer video chat platform similar to OmeTV/Omegle with country-based matching, gender filters, and AI-powered interaction features.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
